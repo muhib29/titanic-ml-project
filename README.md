@@ -1,10 +1,10 @@
 # Titanic: Who Survived?
 
-A beginner data analysis project on the Kaggle Titanic dataset (891 passengers), using **Python**, **NumPy**, **pandas**, and **Matplotlib**.
+A beginner data analysis and machine learning project on the Kaggle Titanic dataset (891 passengers), using **Python**, **NumPy**, **pandas**, **Matplotlib** and **scikit-learn**.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1T1v7DtsKkrOqi79RGD_kAsIKQkxNDNaB)
 
-> **Question:** Which passengers were more likely to survive?
+> **Question:** Which passengers were more likely to survive, and can a model predict it?
 
 ---
 
@@ -14,13 +14,17 @@ A beginner data analysis project on the Kaggle Titanic dataset (891 passengers),
 - Compared survival rates by sex, passenger class, and age group
 - Plotted a 2×2 survival dashboard
 - Built a simple rule-based predictor with NumPy
-- Prepared features (`X`, `y`) for machine learning
+- Prepared features (`X`, `y`) and split them 80/20 into train and validation sets
+- Trained and compared Logistic Regression, Decision Tree, Random Forest and KNN (with and without scaling)
+- Checked train vs validation accuracy to spot overfitting
 
 ---
 
 ## Dashboard
 
-<img width="1011" height="811" alt="Titanic Survival Dashboard" src="https://github.com/user-attachments/assets/767ceb70-3969-45d1-a233-4927d1d95cf8" />
+<p align="center">
+  <img src="titanic_dashboard.png" alt="Titanic Survival Dashboard" width="850" />
+</p>
 
 ---
 
@@ -38,7 +42,7 @@ A beginner data analysis project on the Kaggle Titanic dataset (891 passengers),
 | 3rd class | 24.2% |
 | Child (age 13 and under) | 59.2% |
 
-### Baseline Rule-Based Predictor
+### Rule-Based Predictor
 
 | Prediction Rule | Accuracy |
 | :--- | :---: |
@@ -47,7 +51,32 @@ A beginner data analysis project on the Kaggle Titanic dataset (891 passengers),
 
 Adding the `"1st class"` condition lowered accuracy because many first-class men did not survive. More rules do not always mean a better model.
 
-*Accuracy is measured on `train.csv` itself.*
+*These two accuracies are measured on all of `train.csv`.*
+
+### Machine Learning Models
+
+Models are compared on a held-out validation set (20% of the data, 179 passengers). 1 passenger is about 0.56 percentage points.
+
+<p align="center">
+  <img src="model_comparison.png" alt="Model comparison: train vs validation accuracy" width="850" />
+</p>
+
+| Model | Train accuracy | Validation accuracy | Gap (train − val) |
+| :--- | :---: | :---: | :---: |
+| 🥇 **Random Forest** | 98.5% | **81.6%** | 16.9 pp |
+| Baseline (female rule) | – | 77.7% | – |
+| Logistic Regression | 80.2% | 77.1% | 3.1 pp |
+| Decision Tree | 98.5% | 77.1% | 21.4 pp |
+| KNN (scaled) | 86.4% | 76.0% | 10.4 pp |
+| KNN (unscaled) | 80.1% | 68.7% | 11.3 pp |
+
+**Key takeaways**
+
+- **Random Forest** was the best model (81.6%) and the only one clearly above the baseline (about +4 pp, or 7 passengers).
+- The one-line **"female → survived"** baseline (77.7%) is essentially tied with Logistic Regression and Decision Tree (1 passenger difference) and beats both KNN models. `Sex` carries most of the signal.
+- **Scaling** improved KNN from 68.7% to 76.0%, because `Fare` dominated the distance when unscaled.
+- **Overfitting:** Decision Tree (gap 21.4 pp) and Random Forest (16.9 pp) memorize the training data. Logistic Regression has the smallest gap (3.1 pp).
+- With only 179 validation rows, small differences between models are within noise.
 
 ---
 
@@ -57,8 +86,12 @@ Adding the `"1st class"` condition lowered accuracy because many first-class men
 2. Upload `train.csv` into your Colab session files if running directly from Colab.
 3. Select **Runtime → Run all**.
 
+To run locally: `pip install numpy pandas matplotlib scikit-learn jupyter`
+
 ---
 
-## Next Step
+## Next Steps
 
-Train a **Logistic Regression** model on the prepared `X` and `y` features.
+- Use cross-validation for a more reliable model comparison
+- Engineer new features (for example `FamilySize` and the title from `Name`)
+- Tune Random Forest hyperparameters to reduce overfitting
